@@ -11,7 +11,9 @@ import type { Slide } from '@/data/lesson';
 import { neighbourComplaints as pairs } from '@/data/neighbour-complaints';
 import { formatTime, useStopwatch } from '@/hooks/use-stopwatch';
 import { completeSlide } from '@/lib/progress';
-import { MatchTile, matchCardClass, type MatchCardState } from './match-card';
+import type { AnswerState } from '@/components/lesson/answer-colors';
+import { AnswerTile } from '@/components/lesson/answer-tile';
+import { matchCardClass } from './match-card';
 import { ResponseCard } from './response-card';
 import { ResponseTray } from './response-tray';
 import { useMatchGame } from './use-match-game';
@@ -39,10 +41,7 @@ export function MatchSlide({ slide }: { slide: Slide }) {
   if (wrong) status = 'try-again';
   if (isFinished) status = isSolvedAlone ? 'done' : 'shown';
 
-  function getState(
-    kind: 'complaint' | 'response',
-    id: number
-  ): MatchCardState {
+  function getState(kind: 'complaint' | 'response', id: number): AnswerState {
     if (solved[id]) return solved[id];
     if (wrong?.[kind] === id) return 'wrong';
     if (kind === 'complaint' && target === id) return 'target';
@@ -172,7 +171,7 @@ export function MatchSlide({ slide }: { slide: Slide }) {
                       solved[id] && 'h-auto @2xl:h-full @max-2xl:rounded-b-none'
                     )}
                   >
-                    <MatchTile state={state}>{id + 1}</MatchTile>
+                    <AnswerTile state={state}>{id + 1}</AnswerTile>
                     {pair.complaint}
                   </button>
                   {solved[id] && (

@@ -1,10 +1,12 @@
 import { GripVertical } from 'lucide-react';
 import { DraggableButton } from '@/components/lesson/draggable-button';
-import { MatchTile, matchCardClass, type MatchCardState } from './match-card';
+import type { AnswerState } from '@/components/lesson/answer-colors';
+import { AnswerTile } from '@/components/lesson/answer-tile';
+import { matchCardClass } from './match-card';
 
 interface ResponseCardProps {
   text: string;
-  state: MatchCardState;
+  state: AnswerState;
   onSelect: () => void;
   /** The complaint under the pointer while dragging, or null. */
   onDragOver: (complaint: number | null) => void;
@@ -34,7 +36,7 @@ export function ResponseCard({
         state === 'idle' ? '@max-2xl:bg-card' : undefined
       )}
     >
-      <MatchTile
+      <AnswerTile
         state={state}
         className={
           state === 'idle'
@@ -43,7 +45,7 @@ export function ResponseCard({
         }
       >
         <GripVertical className="size-5" aria-hidden />
-      </MatchTile>
+      </AnswerTile>
       {text}
     </DraggableButton>
   );

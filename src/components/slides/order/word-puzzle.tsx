@@ -1,6 +1,9 @@
 import { Check, X } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { answerColors } from '@/components/lesson/answer-colors';
+import {
+  answerColors,
+  emptyPlaceClass,
+} from '@/components/lesson/answer-colors';
 import { DraggableButton } from '@/components/lesson/draggable-button';
 import { cn } from '@/lib/utils';
 import type { Puzzle } from './use-order-game';
@@ -13,7 +16,7 @@ interface WordPuzzleProps {
 }
 
 const wordClass =
-  'flex min-h-12 items-center justify-center gap-1.5 rounded-xl border-2 px-3.5 py-1.5 text-lg font-semibold transition-colors sm:min-h-14 sm:px-5 sm:text-2xl';
+  'flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-3.5 py-1.5 text-lg font-semibold transition-colors sm:min-h-14 sm:px-5 sm:text-2xl';
 
 /** The line to build, and under it the jumbled words. */
 export function WordPuzzle({
@@ -58,7 +61,8 @@ export function WordPuzzle({
               <div
                 className={cn(
                   wordClass,
-                  'min-w-18 border-dashed border-muted-foreground/60 sm:min-w-24',
+                  emptyPlaceClass,
+                  'min-w-18 sm:min-w-24',
                   target === String(slot) && 'border-link bg-secondary'
                 )}
               >
@@ -74,7 +78,7 @@ export function WordPuzzle({
                 className={cn(
                   wordClass,
                   getColor(word, slot),
-                  !isWrong && target === String(slot) && 'border-link'
+                  !isWrong && target === String(slot) && answerColors.target
                 )}
               >
                 {isWrong && <PlaceIcon isRight={word === slot} />}
@@ -106,7 +110,7 @@ export function WordPuzzle({
                   className={cn(
                     wordClass,
                     isUsed
-                      ? 'border-transparent bg-foreground/5 text-transparent'
+                      ? 'bg-foreground/5 text-transparent'
                       : answerColors.idle
                   )}
                 >

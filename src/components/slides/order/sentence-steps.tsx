@@ -1,4 +1,5 @@
 import { Check, Eye } from 'lucide-react';
+import { answerColors } from '@/components/lesson/answer-colors';
 import { cn } from '@/lib/utils';
 import type { Puzzle } from './use-order-game';
 
@@ -24,13 +25,8 @@ export function SentenceSteps({
             aria-current={index === current ? 'step' : undefined}
             onClick={() => onOpen(index)}
             className={cn(
-              'grid h-10 w-full place-items-center rounded-xl border-2 font-semibold transition-colors sm:w-10',
-              !result && 'border-border hover:border-link',
-              result === 'correct' &&
-                'border-green-line bg-green-tint text-green',
-              result === 'shown' && 'border-blue-line bg-blue-tint text-blue',
-              index === current &&
-                'border-primary bg-primary text-primary-foreground hover:border-primary'
+              'grid h-10 w-full place-items-center rounded-xl font-semibold transition-colors sm:w-10',
+              answerColors[index === current ? 'selected' : (result ?? 'idle')]
             )}
           >
             {result === 'correct' ? (

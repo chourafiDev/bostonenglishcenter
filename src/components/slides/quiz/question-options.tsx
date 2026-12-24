@@ -1,5 +1,10 @@
-import { Check, Eye, X } from 'lucide-react';
-import { answerColors } from '@/components/lesson/answer-colors';
+import { Check, Eye, GripVertical, X } from 'lucide-react';
+import {
+  answerColors,
+  emptyPlaceClass,
+  type AnswerState,
+} from '@/components/lesson/answer-colors';
+import { AnswerTile } from '@/components/lesson/answer-tile';
 import { DraggableButton } from '@/components/lesson/draggable-button';
 import type { VideoQuestion } from '@/data/restaurant-video';
 import { cn } from '@/lib/utils';
@@ -12,7 +17,7 @@ interface QuestionOptionsProps {
 }
 
 const optionClass =
-  'flex min-h-12 items-center gap-2.5 rounded-xl border-2 px-3.5 py-2 text-left leading-snug font-semibold transition-colors aria-disabled:cursor-default';
+  'flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-left leading-snug font-semibold transition-colors aria-disabled:cursor-default';
 
 /** The prompt and its answers: buttons, or words to drag into the sentence. */
 export function QuestionOptions(props: QuestionOptionsProps) {
@@ -23,18 +28,30 @@ export function QuestionOptions(props: QuestionOptionsProps) {
   );
 }
 
-function ChoiceQuestion({
-  question,
-  result,
-  wrong,
-  onAnswer,
-}: QuestionOptionsProps) {
+function getState(
+  option: string,
+  { question, result, wrong }: QuestionOptionsProps
+): AnswerState {
+  if (result && option === question.answer) return result;
+  return option === wrong ? 'wrong' : 'idle';
+}
+
+function idleTile(state: AnswerState) {
+  return state === 'idle'
+    ? 'bg-secondary text-secondary-foreground'
+    : undefined;
+}
+
+function ChoiceQuestion(props: QuestionOptionsProps) {
+  const { question, result, onAnswer } = props;
+
   return (
     <>
       <Prompt>{question.prompt}</Prompt>
       <div className="flex flex-wrap gap-2 max-sm:flex-col">
         {question.options.map((option, index) => {
           const isAnswer = option === question.answer;
+          const state = getState(option, props);
           return (
             <button
               key={option}
@@ -44,30 +61,16 @@ function ChoiceQuestion({
               className={cn(
                 optionClass,
                 'sm:flex-1',
-                result
-                  ? isAnswer
-                    ? answerColors[result]
-                    : 'border-border bg-card opacity-60'
-                  : option === wrong
-                    ? answerColors.wrong
-                    : answerColors.idle
+                result && !isAnswer ? 'bg-card opacity-60' : answerColors[state]
               )}
             >
               {question.kind === 'choice' && (
-                <span aria-hidden className="opacity-60">
-                  {'abc'[index]})
-                </span>
+                <AnswerTile state={state} className={idleTile(state)}>
+                  <span aria-hidden>{'abc'[index]}</span>
+                </AnswerTile>
               )}
               {option}
-              <ResultIcon
-                state={
-                  result && isAnswer
-                    ? result
-                    : option === wrong
-                      ? 'wrong'
-                      : undefined
-                }
-              />
+              {question.kind !== 'choice' && <ResultIcon state={state} />}
             </button>
           );
         })}
@@ -76,12 +79,8 @@ function ChoiceQuestion({
   );
 }
 
-function GapQuestion({
-  question,
-  result,
-  wrong,
-  onAnswer,
-}: QuestionOptionsProps) {
+function GapQuestion(props: QuestionOptionsProps) {
+  const { question, result, wrong, onAnswer } = props;
   const [before, after] = question.prompt.split('___');
   const word = result ? question.answer : wrong;
 
@@ -92,12 +91,12 @@ function GapQuestion({
         <span
           data-drop-id="gap"
           className={cn(
-            'mx-1 inline-flex min-h-10 min-w-28 items-center justify-center rounded-lg border-2 px-3 align-middle',
+            'mx-1 inline-flex min-h-10 min-w-28 items-center justify-center rounded-lg px-3 align-middle',
             result
               ? answerColors[result]
               : wrong
                 ? answerColors.wrong
-                : 'border-dashed border-muted-foreground'
+                : emptyPlaceClass
           )}
         >
           {word ?? <span className="sr-only">missing word</span>}
@@ -105,33 +104,28 @@ function GapQuestion({
         {after}
       </Prompt>
       <div className="flex flex-wrap gap-2">
-        {question.options.map((option) => (
-          <DraggableButton
-            key={option}
-            isDisabled={!!result}
-            onSelect={() => onAnswer(option)}
-            onDrop={(dropId) => dropId && onAnswer(option)}
-            className={cn(
-              optionClass,
-              option === wrong ? answerColors.wrong : answerColors.idle,
-              result &&
-                (option === question.answer
-                  ? answerColors[result]
-                  : 'opacity-60 hover:border-border')
-            )}
-          >
-            {option}
-            <ResultIcon
-              state={
-                result && option === question.answer
-                  ? result
-                  : option === wrong
-                    ? 'wrong'
-                    : undefined
-              }
-            />
-          </DraggableButton>
-        ))}
+        {question.options.map((option) => {
+          const state = getState(option, props);
+          return (
+            <DraggableButton
+              key={option}
+              isDisabled={!!result}
+              onSelect={() => onAnswer(option)}
+              onDrop={(dropId) => dropId && onAnswer(option)}
+              className={cn(
+                optionClass,
+                result && option !== question.answer
+                  ? 'bg-card opacity-60'
+                  : answerColors[state]
+              )}
+            >
+              <AnswerTile state={state} className={idleTile(state)}>
+                <GripVertical className="size-5" aria-hidden />
+              </AnswerTile>
+              {option}
+            </DraggableButton>
+          );
+        })}
       </div>
     </>
   );
@@ -146,8 +140,9 @@ function Prompt({ children }: { children: React.ReactNode }) {
 }
 
 /** An icon beside the colour, so results never rely on colour alone. */
-function ResultIcon({ state }: { state?: 'correct' | 'shown' | 'wrong' }) {
-  if (!state) return null;
+function ResultIcon({ state }: { state: AnswerState }) {
+  if (state !== 'correct' && state !== 'shown' && state !== 'wrong')
+    return null;
   const Icon = { correct: Check, shown: Eye, wrong: X }[state];
   return (
     <Icon className="ml-auto size-5 shrink-0" strokeWidth={3} aria-hidden />
