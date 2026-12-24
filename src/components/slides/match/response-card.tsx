@@ -1,6 +1,6 @@
 import { GripVertical } from 'lucide-react';
 import { DraggableButton } from '@/components/lesson/draggable-button';
-import { MatchResult, matchCardClass, type MatchCardState } from './match-card';
+import { MatchTile, matchCardClass, type MatchCardState } from './match-card';
 
 interface ResponseCardProps {
   text: string;
@@ -28,13 +28,23 @@ export function ResponseCard({
       onSelect={onSelect}
       onDragOver={(dropId) => onDragOver(toNumber(dropId))}
       onDrop={(dropId) => onDrop(toNumber(dropId))}
-      className={matchCardClass(state)}
-    >
-      {!isSolved && (
-        <GripVertical className="size-5 shrink-0 opacity-50" aria-hidden />
+      className={matchCardClass(
+        state,
+        // On narrow screens the card sits in the lavender tray.
+        state === 'idle' ? '@max-2xl:bg-card' : undefined
       )}
+    >
+      <MatchTile
+        state={state}
+        className={
+          state === 'idle'
+            ? 'bg-secondary text-secondary-foreground'
+            : undefined
+        }
+      >
+        <GripVertical className="size-5" aria-hidden />
+      </MatchTile>
       {text}
-      {isSolved && <MatchResult state={state} />}
     </DraggableButton>
   );
 }

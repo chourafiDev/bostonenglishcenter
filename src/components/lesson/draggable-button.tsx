@@ -39,7 +39,12 @@ export function DraggableButton({
       drag={!isDisabled}
       dragSnapToOrigin
       dragMomentum={false}
-      whileDrag={{ scale: 1.03, rotate: 1.5, zIndex: 20 }}
+      whileDrag={{
+        scale: 1.03,
+        rotate: 1.5,
+        zIndex: 20,
+        boxShadow: '0 18px 36px -12px rgb(27 16 34 / 0.35)',
+      }}
       onPointerDown={() => (wasDragged.current = false)}
       onDragStart={() => (wasDragged.current = true)}
       onDrag={(_, { point }) =>
@@ -53,8 +58,7 @@ export function DraggableButton({
       className={cn(
         className,
         'relative',
-        !isDisabled &&
-          'cursor-grab touch-none shadow-soft active:cursor-grabbing'
+        !isDisabled && 'cursor-grab touch-none active:cursor-grabbing'
       )}
     >
       {children}

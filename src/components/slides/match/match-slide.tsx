@@ -11,7 +11,7 @@ import type { Slide } from '@/data/lesson';
 import { neighbourComplaints as pairs } from '@/data/neighbour-complaints';
 import { formatTime, useStopwatch } from '@/hooks/use-stopwatch';
 import { completeSlide } from '@/lib/progress';
-import { MatchResult, matchCardClass, type MatchCardState } from './match-card';
+import { MatchTile, matchCardClass, type MatchCardState } from './match-card';
 import { ResponseCard } from './response-card';
 import { ResponseTray } from './response-tray';
 import { useMatchGame } from './use-match-game';
@@ -144,7 +144,7 @@ export function MatchSlide({ slide }: { slide: Slide }) {
           </span>
         </p>
 
-        <div className="mt-3 grid flex-1 content-start gap-2 @max-2xl:mb-4 @2xl:grid-cols-2 @2xl:gap-x-8 @2xl:gap-y-1.5">
+        <div className="mt-3 grid flex-1 content-start gap-2 @max-2xl:mb-4 @2xl:grid-cols-2 @2xl:gap-x-8 @2xl:gap-y-2">
           <h3 className="font-semibold text-muted-foreground @max-2xl:hidden">
             Tenant
           </h3>
@@ -172,15 +172,15 @@ export function MatchSlide({ slide }: { slide: Slide }) {
                       solved[id] && 'h-auto @2xl:h-full @max-2xl:rounded-b-none'
                     )}
                   >
+                    <MatchTile state={state}>{id + 1}</MatchTile>
                     {pair.complaint}
-                    <MatchResult state={state} />
                   </button>
                   {solved[id] && (
                     <>
                       <p
                         className={matchCardClass(
                           state,
-                          'h-auto rounded-t-none border-t-0 pl-8 @2xl:hidden'
+                          'h-auto min-h-0 rounded-t-none pt-0 pb-3 pl-15 @2xl:hidden'
                         )}
                       >
                         {pair.response}
