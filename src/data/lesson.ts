@@ -15,7 +15,7 @@ export interface Slide {
 }
 
 export const lesson = {
-  title: 'Restaurant Complaints',
+  title: 'English Lesson',
   description:
     'An interactive A2 Advanced English lesson about making, accepting and refusing apologies in a restaurant.',
   level: 'A2 Advanced',
@@ -25,7 +25,7 @@ export const lesson = {
 
 export const slides: Slide[] = [
   {
-    slug: 'restaurant-complaints',
+    slug: 'introduction',
     kind: 'cover',
     title: 'Restaurant Complaints',
     category: 'Lesson 2',

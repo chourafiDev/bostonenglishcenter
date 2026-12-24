@@ -1,4 +1,4 @@
-# Restaurant Complaints
+# English Lesson
 
 An interactive English lesson (A2 Advanced) made for the Boston English Center technical assessment.
 

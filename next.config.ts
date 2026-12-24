@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/", destination: "/restaurant-complaints", permanent: false },
+      { source: "/", destination: "/introduction", permanent: false },
     ];
   },
 };

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-const STORAGE_KEY = 'bec-restaurant-complaints-progress';
+const STORAGE_KEY = 'bec-english-lesson-progress';
 const EMPTY: readonly string[] = [];
 const listeners = new Set<() => void>();
 
